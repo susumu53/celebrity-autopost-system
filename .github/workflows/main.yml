@@ -1,0 +1,35 @@
+name: Celebrity Autopost
+
+on:
+  schedule:
+    - cron: '0 0,4,8,12,16,20 * * *'  # UTC 0,4,8,12,16,20 → JST 9,13,17,21,1,5
+  workflow_dispatch:
+    inputs:
+      manual_run:
+        description: 'Run all generators manually'
+        required: false
+        default: 'false'
+
+jobs:
+  autopost:
+    runs-on: ubuntu-latest # WindowsからUbuntuに変更してコスト削減
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run autopost script
+        env:
+          SEESAA_CELEB_EMAIL: ${{ secrets.SEESAA_CELEB_EMAIL }}
+          SEESAA_CELEB_PASSWORD: ${{ secrets.SEESAA_CELEB_PASSWORD }}
+          DMM_AFFILIATE_ID_CELEB: ${{ secrets.DMM_AFFILIATE_ID_CELEB }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MANUAL_RUN: ${{ github.event.inputs.manual_run }}
+        run: |
+          python main.py
